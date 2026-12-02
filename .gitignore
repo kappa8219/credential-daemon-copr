@@ -1,0 +1,4 @@
+.copr/*.tar.gz
+.copr/*.tar.gz.sig
+.copr/*.src.rpm
+.copr/*.rpm

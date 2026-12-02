@@ -1,0 +1,80 @@
+name: Copr build
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .copr/Makefile
+      - .copr/KEYS
+      - aws-credential-daemon.spec
+      - .github/workflows/copr.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: fedora:45
+
+    steps:
+      - name: Install build dependencies
+        run: dnf --assumeyes install git python3-pip
+
+      - uses: actions/checkout@v4
+
+      - name: Install Copr CLI
+        run: python3 -m pip install copr-cli
+
+      - name: Configure Copr CLI
+        env:
+          COPR_LOGIN: ${{ secrets.COPR_LOGIN }}
+          COPR_TOKEN: ${{ secrets.COPR_TOKEN }}
+          COPR_USERNAME: ${{ secrets.COPR_USERNAME }}
+        run: |
+          mkdir -p ~/.config
+          cat > ~/.config/copr <<EOF_CONFIG
+          [copr-cli]
+          login = $COPR_LOGIN
+          username = $COPR_USERNAME
+          token = $COPR_TOKEN
+          copr_url = https://copr.fedorainfracloud.org
+          EOF_CONFIG
+
+      - name: Create and configure Copr project
+        env:
+          COPR_USERNAME: ${{ secrets.COPR_USERNAME }}
+        run: |
+          project="$COPR_USERNAME/aws-credential-daemon"
+          if ! copr-cli get "$project" >/dev/null 2>&1; then
+            copr-cli create aws-credential-daemon \
+              --chroot fedora-45-x86_64 \
+              --chroot fedora-45-aarch64 \
+              --chroot fedora-rawhide-x86_64 \
+              --chroot fedora-rawhide-aarch64 \
+              --description "AWS Credential Daemon packages for Fedora"
+          fi
+          copr-cli modify "$project" \
+            --chroot fedora-45-x86_64 \
+            --chroot fedora-45-aarch64 \
+            --chroot fedora-rawhide-x86_64 \
+            --chroot fedora-rawhide-aarch64
+
+      - name: Submit Fedora Copr SCM builds
+        env:
+          COPR_USERNAME: ${{ secrets.COPR_USERNAME }}
+        run: |
+          copr-cli buildscm "$COPR_USERNAME/aws-credential-daemon" \
+            --clone-url https://github.com/${{ github.repository }}.git \
+            --commit "${{ github.sha }}" \
+            --subdir .copr \
+            --spec ../aws-credential-daemon.spec \
+            --method make_srpm \
+            --enable-net on \
+            --nowait \
+            -r fedora-45-x86_64 \
+            -r fedora-45-aarch64 \
+            -r fedora-rawhide-x86_64 \
+            -r fedora-rawhide-aarch64
