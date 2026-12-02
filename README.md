@@ -54,10 +54,8 @@ if that is intended.
 4. Build from SCM in COPR. The workflow targets Fedora 45 and Rawhide for both
    x86_64 and aarch64.
 
-Once the GitHub Actions COPR secrets (`COPR_LOGIN`, `COPR_TOKEN`, and
-`COPR_USERNAME`) are configured and this repository is pushed to GitHub, pushes
-to `main` create/update the `aws-credential-daemon` COPR project and submit
-builds.
+On pushes to `main`, the GitHub Actions workflow creates or updates the
+`aws-credential-daemon` COPR project and submits builds.
 
 ## Install from COPR
 
