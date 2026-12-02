@@ -238,6 +238,12 @@ def main() -> int:
         rf"\g<1>{version}",
         "spec Version",
     )
+    spec = replace_once(
+        spec,
+        r"^(Release:\s+)\S+$",
+        r"\g<1>1%{?dist}",
+        "spec Release",
+    )
     makefile = replace_once(
         makefile,
         r"^(version := )\S+$",

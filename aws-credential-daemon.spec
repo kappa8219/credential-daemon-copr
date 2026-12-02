@@ -3,7 +3,7 @@
 
 Name:           aws-credential-daemon
 Version:        0.3.0
-Release:        1%{?dist}
+Release:        2%{?dist}
 Summary:        Local daemon for encrypted AWS credentials
 License:        Apache-2.0
 URL:            https://github.com/aws/credential-daemon
@@ -53,24 +53,27 @@ tar -xzf "%{upstream_archive}" --strip-components=1 -C payload
 (cd payload && sha256sum --check creds.sha256 credsd.sha256)
 
 %install
-install -Dpm 0755 payload/creds %{buildroot}%{_bindir}/creds
+install -Dpm 0755 payload/creds %{buildroot}%{_bindir}/aws-creds
 install -Dpm 0755 payload/credsd %{buildroot}%{_bindir}/credsd
 install -Dpm 0644 payload/LICENSE %{buildroot}%{_licensedir}/%{name}/LICENSE
 install -Dpm 0644 payload/NOTICE %{buildroot}%{_licensedir}/%{name}/NOTICE
 install -Dpm 0644 payload/THIRD-PARTY-LICENSES.md %{buildroot}%{_licensedir}/%{name}/THIRD-PARTY-LICENSES.md
 
 %check
-%{buildroot}%{_bindir}/creds --version | grep -Fx "creds %{version}"
+%{buildroot}%{_bindir}/aws-creds --version | grep -Fx "creds %{version}"
 %{buildroot}%{_bindir}/credsd --version | grep -Fx "credsd %{version}"
 
 %files
 %license %{_licensedir}/%{name}/LICENSE
 %license %{_licensedir}/%{name}/NOTICE
 %license %{_licensedir}/%{name}/THIRD-PARTY-LICENSES.md
-%{_bindir}/creds
+%{_bindir}/aws-creds
 %{_bindir}/credsd
 
 %changelog
+* Wed Dec 02 2026 AWS Credential Daemon COPR <noreply@github.com> - 0.3.0-2
+- Rename the client command to aws-creds to avoid Fedora's creds package conflict
+
 * Wed Dec 02 2026 AWS Credential Daemon COPR <noreply@github.com> - 0.3.0-1
 - Package the upstream TPM-enabled Linux archives for x86_64 and aarch64
 - Verify upstream PGP signatures and pinned SHA-256 digests

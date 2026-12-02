@@ -17,7 +17,8 @@ against OpenSSL 4 (`libcrypto.so.4`), which Fedora 43 and 44 do not provide. The
 TPM-enabled archive also needs the `tpm2-tss` runtime libraries; DNF installs
 that dependency with the package.
 
-This RPM installs the `creds` and `credsd` binaries only. It deliberately does
+This RPM installs the client as `aws-creds` (to avoid colliding with Fedora's
+separate `creds` package) and the daemon as `credsd`. It deliberately does
 not run `credsd install` during RPM installation: that command creates a service
 account and systemd socket/service, initializes the selected storage backend,
 and should be run explicitly by an administrator.
@@ -39,7 +40,7 @@ sudo credsd install --storage-backend file
 After upgrading the RPM, run `sudo credsd install` again to refresh and restart
 the installed service. Before removing the RPM, uninstall the service with
 `sudo credsd uninstall`. Upstream leaves credential data in place when the
-service is uninstalled; remove credentials separately with the `creds` commands
+service is uninstalled; remove credentials separately with the `aws-creds` CLI
 if that is intended.
 
 ## Upstream release updates
