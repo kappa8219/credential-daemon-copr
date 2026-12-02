@@ -42,17 +42,22 @@ the installed service. Before removing the RPM, uninstall the service with
 service is uninstalled; remove credentials separately with the `creds` commands
 if that is intended.
 
-## Update procedure
+## Upstream release updates
 
-1. Choose an upstream release and verify its detached signatures using the
-   fingerprint recorded in `.copr/KEYS`.
-2. Update `Version`, source URLs, and the per-architecture SHA-256 digests in
-   `aws-credential-daemon.spec`; update `version` and source names in
-   `.copr/Makefile`.
-3. Check upstream's Linux dependency and platform requirements before changing
-   the Fedora chroots in `.github/workflows/copr.yml`.
-4. Build from SCM in COPR. The workflow targets Fedora 45 and Rawhide for both
-   x86_64 and aarch64.
+A daily GitHub Actions workflow checks for a newer stable upstream release. It
+verifies both architecture-specific PGP signatures against the pinned key in
+`.copr/KEYS`, checks the archive and embedded binary digests, then opens or
+updates a pull request with the version and checksum changes. Review and merge
+that PR to trigger the COPR builds for Fedora 45 and Rawhide on x86_64 and
+aarch64. The release check can also be run manually from the Actions tab.
+
+If upstream rotates its signing key, the updater fails closed; review the new
+key and update the pinned key/fingerprint before accepting release updates.
+
+For a manual packaging update, update `Version`, the per-architecture hashes in
+`aws-credential-daemon.spec`, and `version` in `.copr/Makefile` after verifying
+the upstream release assets. Check Linux runtime requirements before changing
+the Fedora chroots in `.github/workflows/copr.yml`.
 
 On pushes to `main`, the GitHub Actions workflow creates or updates the
 `aws-credential-daemon` COPR project and submits builds.

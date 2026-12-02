@@ -1,0 +1,50 @@
+name: Check upstream AWS Credential Daemon release
+
+on:
+  schedule:
+    - cron: "23 9 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+jobs:
+  check-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check latest stable release and verify package assets
+        id: update
+        run: python3 .github/scripts/update_upstream.py | tee -a "$GITHUB_OUTPUT"
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Open or update release PR
+        if: steps.update.outputs.updated == 'true'
+        id: pr
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: automation/aws-credential-daemon-upstream-release
+          delete-branch: true
+          commit-message: "Update AWS Credential Daemon to ${{ steps.update.outputs.version }}"
+          title: "Update AWS Credential Daemon to ${{ steps.update.outputs.version }}"
+          body: |
+            Update the package to the latest stable AWS Credential Daemon release.
+
+            Upstream release: ${{ steps.update.outputs.release_url }}
+
+            The updater verifies both architecture-specific PGP signatures, the pinned signing-key fingerprint, and the archive checksums before changing the spec. The COPR build workflow runs after this PR is merged.
+
+      - name: Notify maintainer about the PR
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_URL: ${{ steps.pr.outputs.pull-request-url }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          gh pr comment "$PR_URL" --body "@kappa8219 AWS Credential Daemon $VERSION update is ready for review: $PR_URL"
