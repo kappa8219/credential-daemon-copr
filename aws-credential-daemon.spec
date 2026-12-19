@@ -2,8 +2,8 @@
 %global __strip /bin/true
 
 Name:           aws-credential-daemon
-Version:        0.3.0
-Release:        2%{?dist}
+Version:        0.4.0
+Release:        1%{?dist}
 Summary:        Local daemon for encrypted AWS credentials
 License:        Apache-2.0
 URL:            https://github.com/aws/credential-daemon
@@ -34,11 +34,11 @@ so the administrator can choose and initialize the storage backend explicitly.
 %ifarch x86_64
 %global upstream_archive %{SOURCE0}
 %global upstream_signature %{SOURCE1}
-%global upstream_sha256 c337b74c92f27ce39f89faac63f1b96df8446ba8e2322d6d102c47460ef3c314
+%global upstream_sha256 d7a2af509fb2757963f4d95761ca5c1d0d44377e626fe0e2ae657fa59ef25374
 %else
 %global upstream_archive %{SOURCE2}
 %global upstream_signature %{SOURCE3}
-%global upstream_sha256 04a865ec2227d2f8e37cd2e14d56a260b7aa66d2b94d82a3aad1fa384f817ae6
+%global upstream_sha256 2d00bd3b75d35fc1e8e79b335bdae15e7e33ff41caa94ee428b9b744e9eba26f
 %endif
 
 mkdir -m 0700 .gnupg
@@ -71,6 +71,10 @@ install -Dpm 0644 payload/THIRD-PARTY-LICENSES.md %{buildroot}%{_licensedir}/%{n
 %{_bindir}/credsd
 
 %changelog
+* Sat Dec 19 2026 AWS Credential Daemon COPR <noreply@github.com> - 0.4.0-1
+- Update AWS Credential Daemon to 0.4.0
+- Refresh signed TPM archive checksums for x86_64 and aarch64
+
 * Wed Dec 02 2026 AWS Credential Daemon COPR <noreply@github.com> - 0.3.0-2
 - Rename the client command to aws-creds to avoid Fedora's creds package conflict
 
