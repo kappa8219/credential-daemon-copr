@@ -1,5 +1,7 @@
 # AWS Credential Daemon COPR packaging
 
+[![AWS Credential Daemon COPR build status](https://copr.fedorainfracloud.org/coprs/ok8219/aws-credential-daemon/package/aws-credential-daemon/status_image/last_build.png)](https://copr.fedorainfracloud.org/coprs/ok8219/aws-credential-daemon/package/aws-credential-daemon/)
+
 This repository packages the upstream AWS Credential Daemon (`credsd`) v0.3.0
 TPM-enabled Linux archives as an RPM for x86_64 and aarch64. It does not rebuild
 the upstream binaries. The spec verifies the AWS release signature against the
