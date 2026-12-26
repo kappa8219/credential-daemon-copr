@@ -1,5 +1,5 @@
 spec := ../aws-credential-daemon.spec
-version := 0.3.0
+version := 0.4.0
 release_url := https://github.com/aws/credential-daemon/releases/download/v$(version)
 outdir ?= $(CURDIR)
 sources := credsd-linux-x64-tpm.tar.gz credsd-linux-x64-tpm.tar.gz.sig credsd-linux-aarch64-tpm.tar.gz credsd-linux-aarch64-tpm.tar.gz.sig
